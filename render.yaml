@@ -2,8 +2,8 @@ services:
   - type: web
     name: fnm509-quantum-crypto
     runtime: python
-    buildCommand: pip install -r web/requirements.txt
-    startCommand: gunicorn web.app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120
+    buildCommand: pip install flask gunicorn cryptography
+    startCommand: gunicorn wsgi:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.6

@@ -10,8 +10,11 @@ import os
 import time
 import json
 
-# Add parent directory to path
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
+# Add parent directory to path (works both with python web/app.py and gunicorn web.app:app)
+_this_dir = os.path.dirname(os.path.abspath(__file__))
+_project_root = os.path.dirname(_this_dir)
+if _project_root not in sys.path:
+    sys.path.insert(0, _project_root)
 
 from flask import Flask, render_template, request, jsonify
 from src.crypto.fnm509_core import (
