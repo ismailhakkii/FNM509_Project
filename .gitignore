@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.env
+venv/
+.venv/
+*.log
+test_reports/
+web/test_api*.py
+web/run_api_test.py
+web/full_test.py

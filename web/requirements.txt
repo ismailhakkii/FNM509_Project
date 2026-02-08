@@ -1,0 +1,5 @@
+# FNM-509 Web App Dependencies
+# For deployment (minimal - no tkinter, no qiskit for lighter build)
+flask>=3.0.0
+gunicorn>=21.2.0
+cryptography>=41.0.0

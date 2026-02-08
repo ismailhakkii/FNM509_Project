@@ -1,0 +1,29 @@
+# FNM-509 Post-Quantum Cryptosystem Requirements
+# Python 3.8+
+
+# Core Cryptography Library (AES-256-GCM support)
+cryptography>=41.0.0
+
+# GUI and Visualization (Usually pre-installed with Python)
+# tkinter - Standard library (no pip install needed)
+
+# Standard Library Dependencies (No installation needed):
+# - secrets (Python 3.6+)
+# - hashlib (Standard library)
+# - math (Standard library)
+# - random (Standard library)
+# - time (Standard library)
+# - sys (Standard library)
+# - os (Standard library)
+# - typing (Python 3.5+)
+# - unittest (Standard library)
+# - colorsys (Standard library)
+# - traceback (Standard library)
+
+# Quantum Computing Integration
+qiskit>=1.0.0  # IBM Quantum SDK for quantum circuit simulations
+qiskit-aer>=0.13.0  # High-performance quantum circuit simulator
+matplotlib>=3.7.0  # Visualization for quantum circuits
+
+# Optional: For development and testing
+pytest>=7.4.0  # Unit testing framework (optional, better than unittest)

@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FNM-509 Quantum Cryptosystem v3.0</title>
+<style>
+/* ===== RESET & BASE ===== */
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#0a0e27;color:#fff;font-family:'Segoe UI',system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:#0a0e27}
+::-webkit-scrollbar-thumb{background:#1a3d5c;border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:#2a5580}
+
+/* ===== TITLE ===== */
+.app-title{text-align:center;padding:20px 20px 0}
+.app-title h1{font-size:28px;color:#00d4ff;font-weight:700;letter-spacing:1px}
+.app-title .subtitle{color:#00ff88;font-size:13px;margin-top:6px}
+
+/* ===== TABS ===== */
+.tab-bar{display:flex;gap:0;margin:20px 20px 0;border-bottom:2px solid #1a3d5c}
+.tab-btn{padding:12px 28px;background:transparent;border:none;color:#888;font-size:14px;font-weight:600;cursor:pointer;border-bottom:3px solid transparent;transition:all .2s}
+.tab-btn:hover{color:#00d4ff}
+.tab-btn.active{color:#00d4ff;border-bottom-color:#00d4ff;background:rgba(0,212,255,.06)}
+.tab-content{display:none;padding:20px}
+.tab-content.active{display:block}
+
+/* ===== GLASS PANEL ===== */
+.glass-panel{border:2px solid #00d4ff;border-radius:8px;overflow:hidden;margin-bottom:16px;background:#111827}
+.glass-panel .panel-title{background:#1a3d5c;padding:10px 16px;font-size:14px;font-weight:700;color:#fff}
+.glass-panel .panel-body{background:#0d1424;padding:14px}
+
+/* ===== BUTTONS ===== */
+.btn{padding:10px 22px;border:2px solid #00d4ff;border-radius:6px;background:#1e3d59;color:#fff;font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:#2a5580;border-color:#00ff88;transform:translateY(-1px);box-shadow:0 4px 15px rgba(0,212,255,.2)}
+.btn-green{background:#1e5128;border-color:#00ff88}.btn-green:hover{background:#2d7a3e}
+.btn-purple{background:#5c2e7e;border-color:#a855f7}.btn-purple:hover{background:#7e3ea8}
+.btn-red{background:#7e2e2e;border-color:#ff6b6b}.btn-red:hover{background:#a83e3e}
+.btn-blue{background:#2e4a7e;border-color:#00d4ff}.btn-blue:hover{background:#3e5a9e}
+.btn-teal{background:#2e7e4a;border-color:#00ff88}.btn-teal:hover{background:#3e9e5a}
+.btn-sm{padding:7px 14px;font-size:12px}
+.btn-lg{padding:14px 36px;font-size:15px;width:100%}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* ===== TEXT AREAS ===== */
+textarea,.console{width:100%;background:#1a1e3a;color:#fff;border:none;border-radius:4px;padding:12px;font-family:'Consolas','Courier New',monospace;font-size:13px;resize:vertical;outline:none}
+textarea:focus{box-shadow:0 0 0 2px rgba(0,212,255,.3)}
+textarea::placeholder{color:#555}
+.console{color:#00ff88;min-height:200px;max-height:400px;overflow-y:auto;font-size:12px;line-height:1.6}
+.console-cipher{color:#ffa500}
+.console-decrypt{color:#00ff88;font-size:14px}
+
+/* ===== LAYOUT ===== */
+.main-tab-layout{display:grid;grid-template-columns:1fr 420px;gap:20px}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+
+/* ===== CHECKBOX ===== */
+.quantum-check{display:flex;align-items:center;gap:10px;padding:10px 0;cursor:pointer}
+.quantum-check input[type=checkbox]{accent-color:#00d4ff;width:18px;height:18px;cursor:pointer}
+.quantum-check label{color:#00d4ff;font-size:13px;cursor:pointer}
+.quantum-status{font-size:11px;color:#888;padding:0 0 8px}
+
+/* ===== KEY STATUS ===== */
+.key-status{font-size:13px;padding:6px 0;font-weight:600}
+.key-status.no-key{color:#ff6b6b}
+.key-status.has-key{color:#00ff88}
+
+/* ===== SECURITY METRICS ===== */
+.metrics-grid{display:grid;grid-template-columns:1fr;gap:4px;font-family:'Consolas',monospace;font-size:12px;color:#ccc}
+.metrics-grid .metric-row{display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.metrics-grid .metric-key{color:#888}
+.metrics-grid .metric-val{color:#00d4ff;font-weight:600}
+
+/* ===== LATTICE CANVAS ===== */
+#latticeCanvas{width:100%;height:350px;border-radius:6px;display:block;background:#0a0e27}
+
+/* ===== ANALYTICS ===== */
+.summary-bar{display:flex;gap:24px;flex-wrap:wrap;padding:12px 0}
+.summary-item{font-size:14px;font-weight:700}
+.summary-item.green{color:#00ff88}
+.summary-item.cyan{color:#00d4ff}
+.summary-item.orange{color:#ffa500}
+.summary-item.pink{color:#ff00ff}
+
+.analytics-table{width:100%;border-collapse:collapse;font-size:12px}
+.analytics-table th{background:#1a3d5c;color:#fff;padding:10px 8px;text-align:center;font-weight:600;position:sticky;top:0}
+.analytics-table td{padding:8px;text-align:center;border-bottom:1px solid #1a1e3a;color:#ccc}
+.analytics-table tr:hover td{background:rgba(42,85,128,.3)}
+.table-wrap{max-height:400px;overflow-y:auto;border-radius:6px;border:1px solid #1a3d5c}
+
+/* ===== QUANTUM TAB ===== */
+.quantum-layout{display:grid;grid-template-columns:260px 1fr;gap:20px}
+.quantum-btn-list{display:flex;flex-direction:column;gap:6px}
+.quantum-btn-list .btn{width:100%;justify-content:flex-start;font-size:12px;padding:12px 14px}
+.quantum-btn-list .tooltip{font-size:10px;color:#888;padding:0 0 8px 14px}
+.quantum-console{width:100%;min-height:500px;max-height:600px;background:#0f1419;color:#00ff88;font-family:'Consolas',monospace;font-size:12px;padding:16px;overflow-y:auto;border-radius:6px;line-height:1.6;border:1px solid #1a3d5c}
+
+/* ===== TOAST ===== */
+.toast-container{position:fixed;top:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{padding:14px 20px;border-radius:8px;font-size:13px;font-weight:600;box-shadow:0 8px 30px rgba(0,0,0,.4);animation:slideIn .3s;min-width:280px}
+.toast-success{background:#1e5128;border:1px solid #00ff88;color:#00ff88}
+.toast-error{background:#7e2e2e;border:1px solid #ff6b6b;color:#ff6b6b}
+.toast-info{background:#1e3d59;border:1px solid #00d4ff;color:#00d4ff}
+.toast-warning{background:#5c4a00;border:1px solid #ffa500;color:#ffa500}
+@keyframes slideIn{from{transform:translateX(100px);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ===== LOADING SPINNER ===== */
+.spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.2);border-top-color:#00d4ff;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:900px){
+  .main-tab-layout{grid-template-columns:1fr}
+  .quantum-layout{grid-template-columns:1fr}
+  .summary-bar{flex-direction:column;gap:8px}
+}
+</style>
+</head>
+<body>
+
+<!-- TITLE -->
+<div class="app-title">
+  <h1>⚛ FNM-509 Quantum Cryptosystem</h1>
+  <div class="subtitle">Post-Quantum Hybrid Encryption | NTRU + AES-256 | Security Level: 256-bit | Advanced Analytics</div>
+</div>
+
+<!-- TAB BAR -->
+<div class="tab-bar">
+  <button class="tab-btn active" onclick="switchTab('encryption')">🔐 Şifreleme</button>
+  <button class="tab-btn" onclick="switchTab('analytics')">📊 Analiz</button>
+  <button class="tab-btn" onclick="switchTab('quantum')">🔬 Quantum Tests</button>
+</div>
+
+<!-- ============ TAB 1: ENCRYPTION ============ -->
+<div id="tab-encryption" class="tab-content active">
+<div class="main-tab-layout">
+
+  <!-- LEFT COLUMN -->
+  <div>
+    <!-- Key Generation -->
+    <div class="glass-panel">
+      <div class="panel-title">🔑 Key Generation</div>
+      <div class="panel-body" style="text-align:center">
+        <div class="quantum-check">
+          <input type="checkbox" id="quantumRng" onchange="onQuantumToggle()">
+          <label for="quantumRng">⚛️ Use Quantum RNG (IBM Qiskit)</label>
+        </div>
+        <div class="quantum-status" id="quantumStatus">💻 Klasik RNG aktif (Python secrets)</div>
+        <button class="btn btn-lg" onclick="generateKeys()" id="btnKeygen">Generate Keys</button>
+        <div class="key-status no-key" id="keyStatus">Status: No keys generated</div>
+      </div>
+    </div>
+
+    <!-- Message Input -->
+    <div class="glass-panel">
+      <div class="panel-title">📝 Message Input</div>
+      <div class="panel-body">
+        <textarea id="messageInput" rows="5" placeholder="Enter your secret message here...">Enter your secret message here...
+FNM-509 supports UTF-8: 🔐 Türkçe karakterler ✓</textarea>
+        <div class="btn-row">
+          <button class="btn btn-green" onclick="encryptMessage()">🔒 Encrypt</button>
+          <button class="btn btn-purple" onclick="decryptMessage()">🔓 Decrypt</button>
+          <button class="btn btn-red btn-sm" onclick="clearAll()">🗑 Clear</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Encrypted Data -->
+    <div class="glass-panel">
+      <div class="panel-title">🔐 Encrypted Data</div>
+      <div class="panel-body">
+        <div class="console console-cipher" id="cipherOutput" style="min-height:100px;max-height:200px"></div>
+        <div class="btn-row">
+          <button class="btn btn-blue btn-sm" onclick="copyCipher()">📋 Copy Ciphertext</button>
+          <button class="btn btn-blue btn-sm" onclick="exportCipher()">💾 Export to File</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Decrypted Message -->
+    <div class="glass-panel">
+      <div class="panel-title">🔓 Decrypted Message</div>
+      <div class="panel-body">
+        <div class="console console-decrypt" id="decryptOutput" style="min-height:80px;max-height:200px"></div>
+        <div class="btn-row">
+          <button class="btn btn-teal btn-sm" onclick="copyDecrypted()">📋 Copy Decrypted</button>
+          <button class="btn btn-teal btn-sm" onclick="verifyMatch()">✓ Verify Match</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- System Output -->
+    <div class="glass-panel">
+      <div class="panel-title">📤 System Output</div>
+      <div class="panel-body">
+        <div class="console" id="systemOutput" style="min-height:160px;max-height:300px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div>
+    <!-- Lattice Visualization -->
+    <div class="glass-panel">
+      <div class="panel-title">🌌 Lattice Visualization</div>
+      <div class="panel-body" style="padding:10px">
+        <canvas id="latticeCanvas" width="420" height="350"></canvas>
+      </div>
+    </div>
+
+    <!-- Security Metrics -->
+    <div class="glass-panel">
+      <div class="panel-title">📊 Security Metrics</div>
+      <div class="panel-body">
+        <div class="metrics-grid" id="securityMetrics">
+          <div class="metric-row"><span class="metric-key">Algorithm</span><span class="metric-val">FNM-509 Hybrid (NTRU + AES-256-GCM)</span></div>
+          <div class="metric-row"><span class="metric-key">Polynomial Degree</span><span class="metric-val">509</span></div>
+          <div class="metric-row"><span class="metric-key">Modulus (q)</span><span class="metric-val">2048</span></div>
+          <div class="metric-row"><span class="metric-key">AES Key Size</span><span class="metric-val">256-bit</span></div>
+          <div class="metric-row"><span class="metric-key">Security Level</span><span class="metric-val">256-bit (NIST Level 5 equivalent)</span></div>
+          <div class="metric-row"><span class="metric-key">Lattice Dimension</span><span class="metric-val">509</span></div>
+          <div class="metric-row"><span class="metric-key">Encryption Mode</span><span class="metric-val">Hybrid KEM + AES-GCM</span></div>
+          <div class="metric-row"><span class="metric-key">Message Length</span><span class="metric-val">Unlimited</span></div>
+          <div class="metric-row"><span class="metric-key">Quantum Security</span><span class="metric-val">Post-quantum secure</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<!-- ============ TAB 2: ANALYTICS ============ -->
+<div id="tab-analytics" class="tab-content">
+  <div class="glass-panel">
+    <div class="panel-title">📊 Şifreleme Performans Analizi</div>
+    <div class="panel-body">
+      <!-- Summary -->
+      <div class="glass-panel">
+        <div class="panel-title">📈 Özet İstatistikler</div>
+        <div class="panel-body">
+          <div class="summary-bar">
+            <span class="summary-item green" id="sumTotalOps">Toplam İşlem: 0</span>
+            <span class="summary-item cyan" id="sumAvgEnc">Ort. Şifreleme: 0 ms</span>
+            <span class="summary-item orange" id="sumAvgDec">Ort. Deşifreleme: 0 ms</span>
+            <span class="summary-item pink" id="sumAvgComp">Ort. Sıkıştırma: 0%</span>
+          </div>
+        </div>
+      </div>
+      <!-- Table -->
+      <div class="glass-panel">
+        <div class="panel-title">📋 Detaylı Metrikler</div>
+        <div class="panel-body">
+          <div class="table-wrap">
+            <table class="analytics-table">
+              <thead>
+                <tr>
+                  <th>#</th><th>Zaman</th><th>Mesaj (Karakter)</th><th>Plain (Byte)</th>
+                  <th>Cipher (Byte)</th><th>Sıkıştırma %</th><th>Şifreleme (ms)</th>
+                  <th>Deşifreleme (ms)</th><th>Genişleme x</th>
+                </tr>
+              </thead>
+              <tbody id="analyticsBody"></tbody>
+            </table>
+          </div>
+          <div class="btn-row" style="margin-top:14px">
+            <button class="btn btn-sm" onclick="refreshAnalytics()">🔄 Yenile</button>
+            <button class="btn btn-red btn-sm" onclick="clearAnalytics()">🗑 Geçmişi Temizle</button>
+            <button class="btn btn-sm" onclick="exportAnalytics()">💾 CSV'ye Aktar</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TAB 3: QUANTUM TESTS ============ -->
+<div id="tab-quantum" class="tab-content">
+  <div style="text-align:center;padding-bottom:16px">
+    <h2 style="color:#00d4ff;font-size:20px">🔬 IBM Qiskit Quantum Testing</h2>
+    <p style="color:#888;font-size:12px;margin-top:6px" id="qiskitStatusLine">Status loading...</p>
+  </div>
+
+  <div class="quantum-layout">
+    <!-- Left: Test buttons -->
+    <div>
+      <div style="color:#00d4ff;font-weight:700;margin-bottom:12px">Available Tests:</div>
+      <div class="quantum-btn-list">
+        <button class="btn" onclick="qRun('bell')">🔬 Bell State Test</button>
+        <div class="tooltip">IBM quickstart: 2-qubit entanglement</div>
+
+        <button class="btn" onclick="qRun('keydist')">🔑 Key Distribution</button>
+        <div class="tooltip">Quantum key distribution circuit</div>
+
+        <button class="btn" onclick="qRun('polyenc')">📊 Polynomial Encoding</button>
+        <div class="tooltip">Encode polynomials in quantum states</div>
+
+        <button class="btn" onclick="qRun('resistance')">🔐 FNM509 Quantum Test</button>
+        <div class="tooltip">Full FNM509 quantum resistance analysis</div>
+
+        <button class="btn" onclick="qRun('entangle')">⚛️ Multi-Qubit Entanglement</button>
+        <div class="tooltip">Test 2, 3, 4-qubit entanglement</div>
+
+        <button class="btn" onclick="qRun('all')">🚀 Run All Tests</button>
+        <div class="tooltip">Execute complete test suite</div>
+      </div>
+    </div>
+
+    <!-- Right: Console -->
+    <div>
+      <div style="color:#00d4ff;font-weight:700;margin-bottom:12px">Test Output:</div>
+      <div class="quantum-console" id="quantumConsole">============================================================
+🔬 IBM Qiskit Quantum Testing Console
+============================================================
+ℹ️  Quantum tests run on the server via Qiskit.
+   Click any test button to begin.
+</div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ===== JAVASCRIPT ===== -->
+<script>
+// ==========================================
+// STATE
+// ==========================================
+let hasKeys = false;
+let hasEncrypted = false;
+let decryptedText = '';
+let originalMessage = '';
+let cipherTextForCopy = '';
+
+// ==========================================
+// TABS
+// ==========================================
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+  if (name === 'analytics') refreshAnalytics();
+}
+
+// ==========================================
+// TOAST
+// ==========================================
+function toast(msg, type='info', ms=3500) {
+  const c = document.getElementById('toastContainer');
+  const d = document.createElement('div');
+  d.className = 'toast toast-' + type;
+  d.textContent = msg;
+  c.appendChild(d);
+  setTimeout(() => d.remove(), ms);
+}
+
+// ==========================================
+// LOG
+// ==========================================
+function sysLog(msg, color='#00ff88') {
+  const el = document.getElementById('systemOutput');
+  const ts = new Date().toLocaleTimeString('tr-TR');
+  const line = document.createElement('div');
+  line.style.color = color;
+  line.textContent = `[${ts}] ${msg}`;
+  el.appendChild(line);
+  el.scrollTop = el.scrollHeight;
+}
+
+// ==========================================
+// QUANTUM TOGGLE
+// ==========================================
+function onQuantumToggle() {
+  const checked = document.getElementById('quantumRng').checked;
+  const el = document.getElementById('quantumStatus');
+  if (checked) {
+    el.textContent = '⚛️ Quantum RNG aktif (IBM Qiskit) - Daha yavaş ama daha güvenli';
+    el.style.color = '#00ff88';
+    sysLog('⚛️ Quantum RNG mode aktif edildi', '#00d4ff');
+  } else {
+    el.textContent = '💻 Klasik RNG aktif (Python secrets)';
+    el.style.color = '#888';
+    sysLog('💻 Klasik RNG mode aktif', '#888');
+  }
+}
+
+// ==========================================
+// GENERATE KEYS
+// ==========================================
+async function generateKeys() {
+  const btn = document.getElementById('btnKeygen');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Generating...';
+  sysLog('🔄 Generating keys...', '#00d4ff');
+  triggerBurst();
+
+  try {
+    const res = await fetch('/api/generate_keys', { method: 'POST' });
+    const data = await res.json();
+
+    if (data.success) {
+      hasKeys = true;
+      sysLog(`✅ Keys generated successfully in ${data.elapsed}s`, '#00ff88');
+      sysLog(`   Private key: ${data.private_key.repr}`, '#888');
+      sysLog(`   Public key: ${data.public_key.repr}`, '#888');
+
+      document.getElementById('keyStatus').className = 'key-status has-key';
+      document.getElementById('keyStatus').textContent = 'Status: Keys active ✓';
+      toast('Keys generated successfully!', 'success');
+      triggerBurst();
+    } else {
+      sysLog('❌ Error: ' + data.error, '#ff6b6b');
+      toast(data.error, 'error');
+    }
+  } catch (e) {
+    sysLog('❌ Network error: ' + e.message, '#ff6b6b');
+    toast('Connection error', 'error');
+  }
+
+  btn.disabled = false;
+  btn.textContent = 'Generate Keys';
+}
+
+// ==========================================
+// ENCRYPT
+// ==========================================
+async function encryptMessage() {
+  if (!hasKeys) { toast('Please generate keys first.', 'warning'); return; }
+  const plaintext = document.getElementById('messageInput').value.trim();
+  if (!plaintext) { toast('Please enter a message.', 'warning'); return; }
+
+  sysLog(`🔒 Encrypting message (${plaintext.length} characters)...`, '#00d4ff');
+  triggerBurst();
+
+  try {
+    const res = await fetch('/api/encrypt', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ plaintext })
+    });
+    const data = await res.json();
+
+    if (data.success) {
+      hasEncrypted = true;
+      originalMessage = plaintext;
+      const m = data.metrics;
+
+      sysLog(`✅ Hybrid encryption complete in ${m.encryption_time_ms.toFixed(2)}ms`, '#00ff88');
+      sysLog(`   NTRU key encapsulation: ${data.ntru_coeffs_count} coeffs (norm: ${data.ntru_norm}) - ${m.ntru_time_ms.toFixed(2)}ms`, '#888');
+      sysLog(`   AES-256-GCM ciphertext: ${data.aes_bytes} bytes - ${m.aes_time_ms.toFixed(2)}ms`, '#888');
+      sysLog(`   Sıkıştırma oranı: ${m.compression_ratio_percent.toFixed(2)}%`, '#ffaa00');
+      sysLog(`   Genişleme faktörü: ${m.expansion_factor.toFixed(2)}x`, '#888');
+      sysLog(`   Nonce: ${data.nonce_bytes} bytes`, '#888');
+      sysLog(`   NTRU preview: [${data.ntru_preview.join(', ')}]...`, '#666');
+
+      // Display ciphertext
+      const cEl = document.getElementById('cipherOutput');
+      let ct = '═══════════════════════════════════════════════════\n';
+      ct += '🔐 ENCRYPTED DATA (Hybrid NTRU + AES-256-GCM)\n';
+      ct += '═══════════════════════════════════════════════════\n\n';
+      ct += `[NTRU Key Encapsulation] ${data.ntru_coeffs_count} coefficients\n`;
+      ct += `Preview: [${data.ntru_preview.join(', ')}]...\n`;
+      ct += `Norm: ${data.ntru_norm}\n\n`;
+      ct += `[AES-256-GCM Ciphertext] ${data.aes_bytes} bytes\n`;
+      data.aes_hex_lines.forEach(l => ct += l + '\n');
+      if (data.aes_hex_lines_remaining > 0) ct += `... (${data.aes_hex_lines_remaining} more lines)\n`;
+      ct += `\n[Nonce] ${data.nonce_bytes} bytes\n`;
+      ct += data.nonce_hex + '\n\n';
+      ct += '═══════════════════════════════════════════════════\n';
+      ct += "💡 Use 'Copy Ciphertext' to copy full encrypted data\n";
+      ct += '═══════════════════════════════════════════════════';
+      cEl.textContent = ct;
+
+      // Store for copy
+      cipherTextForCopy = `=== FNM-509 Encrypted Message ===\n\n`;
+      cipherTextForCopy += `NTRU Ciphertext (${data.ntru_coeffs_count} coefficients):\n`;
+      cipherTextForCopy += `[${data.full_ntru_coeffs.join(', ')}]\n\n`;
+      cipherTextForCopy += `AES-256-GCM Ciphertext (${data.aes_bytes} bytes, hex):\n`;
+      cipherTextForCopy += data.aes_hex_lines.join('') + '\n\n';
+      cipherTextForCopy += `Nonce (${data.nonce_bytes} bytes, hex):\n`;
+      cipherTextForCopy += data.nonce_hex + '\n\n';
+      cipherTextForCopy += '=== End of Encrypted Message ===';
+
+      toast(`Encrypted! NTRU: ${data.ntru_coeffs_count} coeffs, AES: ${data.aes_bytes} bytes`, 'success');
+      triggerBurst();
+    } else {
+      sysLog('❌ ' + data.error, '#ff6b6b');
+      toast(data.error, 'error');
+    }
+  } catch (e) {
+    sysLog('❌ Network error: ' + e.message, '#ff6b6b');
+    toast('Connection error', 'error');
+  }
+}
+
+// ==========================================
+// DECRYPT
+// ==========================================
+async function decryptMessage() {
+  if (!hasKeys) { toast('Please generate keys first.', 'warning'); return; }
+  if (!hasEncrypted) { toast('Please encrypt a message first.', 'warning'); return; }
+
+  sysLog('🔓 Decrypting ciphertext...', '#00d4ff');
+  triggerBurst();
+
+  try {
+    const res = await fetch('/api/decrypt', { method: 'POST', headers: {'Content-Type':'application/json'}, body: '{}' });
+    const data = await res.json();
+
+    if (data.success) {
+      decryptedText = data.decrypted;
+      const m = data.metrics;
+
+      sysLog(`✅ Decryption complete in ${m.decryption_time_ms.toFixed(2)}ms`, '#00ff88');
+      sysLog(`   AES decryption: ${m.aes_decryption_time_ms.toFixed(2)}ms`, '#888');
+      sysLog(`📝 Decrypted message: ${data.length_chars} characters`, '#fff');
+
+      // Display
+      const dEl = document.getElementById('decryptOutput');
+      let dt = '═══════════════════════════════════════════════════\n';
+      dt += '🔓 DECRYPTED MESSAGE\n';
+      dt += '═══════════════════════════════════════════════════\n\n';
+      dt += data.decrypted + '\n\n';
+      dt += '═══════════════════════════════════════════════════\n';
+      dt += `📊 Length: ${data.length_chars} characters\n`;
+      dt += `📊 Bytes: ${data.length_bytes} bytes\n`;
+      if (data.has_turkish) dt += '🇹🇷 Contains Turkish characters\n';
+      if (data.has_emoji) dt += '😀 Contains emojis/special characters\n';
+      dt += '═══════════════════════════════════════════════════';
+      dEl.textContent = dt;
+
+      if (data.match) {
+        sysLog('✓ Integrity verified: Perfect match!', '#00ff88');
+        toast('✅ Decryption successful! Integrity verified.', 'success');
+      } else {
+        sysLog('⚠ Warning: Decrypted text differs from original', '#ffaa00');
+        toast('⚠️ Text differs from original.', 'warning');
+      }
+      triggerBurst();
+    } else {
+      sysLog('❌ ' + data.error, '#ff6b6b');
+      toast(data.error, 'error');
+    }
+  } catch (e) {
+    sysLog('❌ Network error: ' + e.message, '#ff6b6b');
+    toast('Connection error', 'error');
+  }
+}
+
+// ==========================================
+// CLEAR
+// ==========================================
+function clearAll() {
+  document.getElementById('messageInput').value = '';
+  document.getElementById('systemOutput').innerHTML = '';
+  document.getElementById('cipherOutput').textContent = '';
+  document.getElementById('decryptOutput').textContent = '';
+  hasEncrypted = false;
+  decryptedText = '';
+  originalMessage = '';
+  cipherTextForCopy = '';
+  sysLog('🗑 Interface cleared', '#888');
+}
+
+// ==========================================
+// COPY / EXPORT
+// ==========================================
+function copyCipher() {
+  if (!cipherTextForCopy) { toast('No ciphertext to copy.', 'warning'); return; }
+  navigator.clipboard.writeText(cipherTextForCopy).then(() => {
+    sysLog('📋 Ciphertext copied to clipboard!', '#00ff88');
+    toast('Ciphertext copied!', 'success');
+  });
+}
+
+function copyDecrypted() {
+  if (!decryptedText) { toast('No decrypted message.', 'warning'); return; }
+  navigator.clipboard.writeText(decryptedText).then(() => {
+    sysLog('📋 Decrypted message copied!', '#00ff88');
+    toast('Decrypted text copied!', 'success');
+  });
+}
+
+function exportCipher() {
+  if (!hasEncrypted) { toast('No data to export.', 'warning'); return; }
+  window.location.href = '/api/export_cipher';
+  sysLog('💾 Ciphertext exported!', '#00ff88');
+  toast('File download started', 'info');
+}
+
+function verifyMatch() {
+  if (!hasEncrypted) { toast('Encrypt and decrypt first.', 'warning'); return; }
+  if (!decryptedText) { toast('No decrypted text to verify.', 'warning'); return; }
+  if (originalMessage === decryptedText) {
+    sysLog('✓ VERIFIED: Messages match perfectly!', '#00ff88');
+    toast(`✅ Perfect Match! (${originalMessage.length} chars)`, 'success');
+  } else {
+    sysLog('⚠ WARNING: Messages differ!', '#ffaa00');
+    toast('❌ Messages are different!', 'error');
+  }
+}
+
+// ==========================================
+// ANALYTICS
+// ==========================================
+async function refreshAnalytics() {
+  try {
+    const res = await fetch('/api/analytics');
+    const data = await res.json();
+
+    const s = data.summary;
+    document.getElementById('sumTotalOps').textContent = `Toplam İşlem: ${s.total_ops}`;
+    document.getElementById('sumAvgEnc').textContent = `Ort. Şifreleme: ${s.avg_encrypt} ms`;
+    document.getElementById('sumAvgDec').textContent = `Ort. Deşifreleme: ${s.avg_decrypt} ms`;
+    document.getElementById('sumAvgComp').textContent = `Ort. Sıkıştırma: ${s.avg_compression}%`;
+
+    const tbody = document.getElementById('analyticsBody');
+    tbody.innerHTML = '';
+    data.rows.forEach(r => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${r.id}</td><td>${r.time}</td><td>${r.msg_len}</td><td>${r.plain_size}</td>` +
+        `<td>${r.cipher_size}</td><td>${r.compression}</td><td>${r.encrypt_time}</td>` +
+        `<td>${r.decrypt_time ?? 'N/A'}</td><td>${r.expansion}</td>`;
+      tbody.appendChild(tr);
+    });
+  } catch (e) { /* silent */ }
+}
+
+async function clearAnalytics() {
+  if (!confirm('Tüm analiz geçmişini temizlemek istediğinizden emin misiniz?')) return;
+  try {
+    await fetch('/api/analytics/clear', { method: 'POST' });
+    refreshAnalytics();
+    toast('Analiz geçmişi temizlendi!', 'info');
+  } catch (e) { toast('Error', 'error'); }
+}
+
+function exportAnalytics() {
+  window.location.href = '/api/analytics/export';
+  toast('CSV download started', 'info');
+}
+
+// ==========================================
+// QUANTUM TESTS
+// ==========================================
+function qLog(msg) {
+  const el = document.getElementById('quantumConsole');
+  el.textContent += msg + '\n';
+  el.scrollTop = el.scrollHeight;
+}
+
+async function qRun(test) {
+  qLog('\n' + '='.repeat(60));
+  qLog('⏳ Running test: ' + test + '...');
+  qLog('='.repeat(60));
+
+  try {
+    const res = await fetch('/api/quantum/' + test, { method: 'POST' });
+    const data = await res.json();
+
+    if (data.success) {
+      data.output.forEach(line => qLog(line));
+    } else {
+      qLog('❌ ' + (data.error || 'Test failed'));
+    }
+  } catch (e) {
+    qLog('❌ Connection error: ' + e.message);
+  }
+}
+
+// Check qiskit status
+fetch('/api/quantum/status').then(r => r.json()).then(d => {
+  const el = document.getElementById('qiskitStatusLine');
+  if (d.available) {
+    el.textContent = '✅ Qiskit Integration Active';
+    el.style.color = '#00ff88';
+  } else {
+    el.textContent = '⚠️ Qiskit yüklü değil! Kurulum: pip install qiskit matplotlib';
+    el.style.color = '#ff6b6b';
+  }
+}).catch(() => {});
+
+// ==========================================
+// 3D LATTICE VISUALIZATION (Canvas)
+// ==========================================
+const canvas = document.getElementById('latticeCanvas');
+const ctx = canvas.getContext('2d');
+let latticeTime = 0;
+let particles = [];
+
+function resizeCanvas() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = rect.width - 20;
+  canvas.height = 350;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+function drawLattice() {
+  const W = canvas.width, H = canvas.height;
+  ctx.fillStyle = '#0a0e27';
+  ctx.fillRect(0, 0, W, H);
+
+  const cx = W / 2, cy = H / 2;
+  const gridSize = 8, spacing = 38;
+  const angle = latticeTime * 0.02;
+
+  // Draw grid points & lines
+  for (let i = -gridSize; i <= gridSize; i++) {
+    for (let j = -gridSize; j <= gridSize; j++) {
+      const x3d = i * spacing;
+      const y3d = j * spacing;
+      const z3d = Math.sin(angle + i * 0.3 + j * 0.3) * 20;
+      const scale = 200 / (200 + z3d);
+      const x2d = cx + x3d * scale;
+      const y2d = cy + y3d * scale;
+
+      // Connect to right neighbor
+      if (i < gridSize) {
+        const nx3d = (i + 1) * spacing;
+        const nz3d = Math.sin(angle + (i + 1) * 0.3 + j * 0.3) * 20;
+        const ns = 200 / (200 + nz3d);
+        ctx.beginPath();
+        ctx.moveTo(x2d, y2d);
+        ctx.lineTo(cx + nx3d * ns, cy + y3d * ns);
+        ctx.strokeStyle = '#1a3d5c';
+        ctx.lineWidth = 0.6;
+        ctx.stroke();
+      }
+
+      // Draw point
+      const size = 2 * scale;
+      const intensity = Math.min(255, Math.floor(100 + 155 * scale));
+      ctx.beginPath();
+      ctx.arc(x2d, y2d, size, 0, Math.PI * 2);
+      ctx.fillStyle = `rgb(${intensity}, ${Math.floor(intensity/2)}, 255)`;
+      ctx.fill();
+    }
+  }
+
+  // Draw particles
+  particles = particles.filter(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.alpha -= p.fade;
+    if (p.x < 0 || p.x > W) p.vx *= -1;
+    if (p.y < 0 || p.y > H) p.vy *= -1;
+    if (p.alpha <= 0) return false;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size * p.alpha, 0, Math.PI * 2);
+    ctx.fillStyle = p.color.replace(')', `, ${p.alpha})`).replace('rgb', 'rgba');
+    ctx.fill();
+    return true;
+  });
+
+  latticeTime++;
+  requestAnimationFrame(drawLattice);
+}
+
+function triggerBurst(x, y) {
+  const W = canvas.width, H = canvas.height;
+  if (!x) x = W / 2;
+  if (!y) y = H / 2;
+  const colors = ['rgb(0,255,136)', 'rgb(0,212,255)', 'rgb(255,0,255)', 'rgb(255,170,0)'];
+  for (let i = 0; i < 25; i++) {
+    particles.push({
+      x, y,
+      vx: (Math.random() - 0.5) * 6,
+      vy: (Math.random() - 0.5) * 6,
+      size: 2 + Math.random() * 4,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      alpha: 1,
+      fade: 0.01 + Math.random() * 0.03,
+    });
+  }
+}
+
+drawLattice();
+</script>
+</body>
+</html>
