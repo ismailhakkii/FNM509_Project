@@ -15,9 +15,8 @@ try:
     from io import BytesIO
     import base64
     QISKIT_AVAILABLE = True
-except ImportError:
+except Exception:
     QISKIT_AVAILABLE = False
-    print("Warning: Qiskit not installed. Quantum simulation features will be limited.")
 
 import random
 from typing import List, Dict, Tuple, Optional
