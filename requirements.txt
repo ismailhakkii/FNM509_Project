@@ -1,4 +1,4 @@
 # FNM-509 Post-Quantum Cryptosystem Requirements
-flask>=3.0.0
-gunicorn>=21.2.0
+streamlit>=1.30.0
 cryptography>=41.0.0
+pandas>=2.0.0
